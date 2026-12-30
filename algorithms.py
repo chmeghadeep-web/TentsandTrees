@@ -39,10 +39,7 @@ class BacktrackingSolver:
                     continue
                 if cols[c] >= engine.col_targets[c]:
                     continue
-                if any(
-                    engine.tents_touch(position, t)
-                    for t in tents
-                ):
+                if any(engine.tents_touch(position, t) for t in tents):
                     continue
                 tents.append(position)
                 rows[r] += 1
@@ -56,7 +53,5 @@ class BacktrackingSolver:
                 self.backtracks += 1
             return None
         result = backtrack(0)
-        self.execution_time = (
-            perf_counter() - start
-        ) * 1000
+        self.execution_time = (perf_counter() - start) * 1000
         return result
