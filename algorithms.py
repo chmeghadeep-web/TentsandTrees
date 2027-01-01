@@ -60,3 +60,19 @@ class BranchAndBoundSolver:
         self.nodes = 0
         self.pruned = 0
         self.execution_time = 0
+        def solve(self, engine):
+        start = perf_counter()
+        self.nodes = 0
+        self.pruned = 0
+        trees = set(engine.trees)
+        candidates = {
+            tree: engine.get_tree_candidates(tree)
+            for tree in trees
+        }
+        order = sorted(
+            trees,
+            key=lambda t: len(candidates[t])
+        )
+        tents = []
+        rows = [0] * engine.grid_size
+        cols = [0] * engine.grid_size
