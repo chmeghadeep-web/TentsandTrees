@@ -55,3 +55,8 @@ class BacktrackingSolver:
         result = backtrack(0)
         self.execution_time = (perf_counter() - start) * 1000
         return result
+class BranchAndBoundSolver:
+    def __init__(self):
+        self.nodes = 0
+        self.pruned = 0
+        self.execution_time = 0
