@@ -76,3 +76,19 @@ class BranchAndBoundSolver:
         tents = []
         rows = [0] * engine.grid_size
         cols = [0] * engine.grid_size
+        def branch_bound(index):
+            self.nodes += 1
+            remaining = len(order) - index
+            row_need = [engine.row_targets[i] - rows[i] for i in range(engine.grid_size)]
+            col_need = [engine.col_targets[i] - cols[i] for i in range(engine.grid_size)]
+            # Bound 1: No row or column can exceed its target
+            if min(row_need + col_need) < 0:
+                self.pruned += 1
+                return None
+            # Bound 2: Remaining tents must fill all quotas
+            if sum(row_need) != remaining:
+                self.pruned += 1
+                return None
+            if sum(col_need) != remaining:
+                self.pruned += 1
+                return None
