@@ -478,3 +478,225 @@ class TentsGame:
                 elif position in self.engine.tents:
 
                     self.draw_tent(x, y)
+
+        # Row numbers
+        for r in range(GRID_SIZE):
+
+            x = bx + GRID_SIZE * size + 22
+
+            y = by + r * size + size // 2
+
+            self.canvas.create_text(
+                x,
+                y,
+                text=str(self.engine.row_targets[r]),
+                font=(
+                    "Arial",
+                    max(10, int(size * 0.35)),
+                    "bold"
+                ),
+                fill=TEXT_COLOR
+            )
+
+        # Column numbers
+        for c in range(GRID_SIZE):
+
+            x = bx + c * size + size // 2
+
+            y = by + GRID_SIZE * size + 22
+
+            self.canvas.create_text(
+                x,
+                y,
+                text=str(self.engine.col_targets[c]),
+                font=(
+                    "Arial",
+                    max(10, int(size * 0.35)),
+                    "bold"
+                ),
+                fill=TEXT_COLOR
+            )
+
+    # ---------------- LEFT CLICK ----------------
+
+    def left_click(self, event):
+
+        position = self.get_cell(event)
+
+        if position is None:
+            return
+
+        r, c = position
+
+        if self.engine.toggle_tent(r, c):
+
+            self.draw_board()
+
+            self.status.config(
+                text="Tent placement updated."
+            )
+
+        else:
+
+            self.status.config(
+                text="Invalid position for a tent."
+            )
+
+    # ---------------- RIGHT CLICK ----------------
+
+    def right_click(self, event):
+
+        position = self.get_cell(event)
+
+        if position is None:
+            return
+
+        r, c = position
+
+        if self.engine.mark_grass(r, c):
+
+            self.draw_board()
+
+            self.status.config(
+                text="Grass cell updated."
+            )
+
+    # ---------------- CHECK SOLUTION ----------------
+
+    def check_solution(self):
+
+        if self.engine.check_win():
+
+            messagebox.showinfo(
+                "Tents",
+                "Congratulations! Puzzle solved!"
+            )
+
+            self.status.config(
+                text="Puzzle completed successfully!"
+            )
+
+        else:
+
+            messagebox.showwarning(
+                "Tents",
+                "The current arrangement is not correct."
+            )
+
+    # ---------------- BACKTRACKING ----------------
+
+    def solve_backtracking(self):
+
+        solution = self.bt_solver.solve(
+            self.engine
+        )
+
+        if solution is None:
+
+            messagebox.showerror(
+                "Backtracking",
+                "No solution found."
+            )
+
+            return
+
+        self.engine.tents = set(solution)
+
+        self.engine.grass.clear()
+
+        self.draw_board()
+
+        self.status.config(
+            text=(
+                f"Backtracking | "
+                f"Nodes: {self.bt_solver.nodes} | "
+                f"Backtracks: {self.bt_solver.backtracks} | "
+                f"Time: {self.bt_solver.execution_time:.3f} ms"
+            )
+        )
+
+    # ---------------- BRANCH AND BOUND ----------------
+
+    def solve_branch_bound(self):
+
+        solution = self.bb_solver.solve(
+            self.engine
+        )
+
+        if solution is None:
+
+            messagebox.showerror(
+                "Branch and Bound",
+                "No solution found."
+            )
+
+            return
+
+        self.engine.tents = set(solution)
+
+        self.engine.grass.clear()
+
+        self.draw_board()
+
+        self.status.config(
+            text=(
+                f"Branch & Bound | "
+                f"Nodes: {self.bb_solver.nodes} | "
+                f"Pruned: {self.bb_solver.pruned} | "
+                f"Time: {self.bb_solver.execution_time:.3f} ms"
+            )
+        )
+
+    # ---------------- RESET ----------------
+
+    def reset_game(self):
+
+        self.engine.reset_game()
+
+        self.draw_board()
+
+        self.status.config(
+            text="New random puzzle generated!"
+        )
+
+    # ---------------- HELP ----------------
+
+    def show_help(self):
+
+        messagebox.showinfo(
+            "How to Play",
+
+            "1. Every tree must be matched with one tent.\n"
+            "2. Tents must be horizontally or vertically "
+            "adjacent to their matched tree.\n"
+            "3. Tents cannot touch, even diagonally.\n"
+            "4. Follow the row and column numbers.\n"
+            "5. Left click to place/remove tents.\n"
+            "6. Right click to mark grass."
+        )
+
+    # ---------------- ALGORITHM INFORMATION ----------------
+
+    def show_algorithms(self):
+
+        messagebox.showinfo(
+            "DAA Algorithms",
+
+            "BACKTRACKING\n"
+            "Uses recursion to place tents one by one. "
+            "If a placement violates a constraint, "
+            "it backtracks.\n\n"
+
+            "BRANCH AND BOUND\n"
+            "Uses bounds on remaining row and column "
+            "requirements to prune impossible branches."
+        )
+
+
+if __name__ == "__main__":
+
+    root = tk.Tk()
+
+    game = TentsGame(root)
+
+    root.mainloop()
